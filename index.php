@@ -172,6 +172,9 @@ select {
       <button class="tab-btn" onclick="changeMode('evening', this)">🌙 퇴근 후 추천</button>
       <button class="tab-btn" onclick="changeMode('study', this)">📚 공부 추천</button>
       <button class="tab-btn" onclick="changeMode('workout', this)">💪 운동 추천</button>
+      <a href="history.php" class="map-btn" style="background:#222;">
+  📅 날짜별 기록 보기
+</a>
     </div>
 
     <div class="section-title" id="categoryTitle">카테고리 선택</div>
@@ -458,16 +461,30 @@ function updateMapLink(item) {
 }
 
 function addHistory(item) {
-  history.unshift({
+  const now = new Date();
+
+  const savedItem = {
     mode: data[currentMode].title,
     name: item.name,
     category: item.category,
-    emoji: item.emoji
-  });
+    emoji: item.emoji,
+    mood: document.getElementById('mood').value,
+    date: now.toISOString().slice(0, 10),
+    time: now.toLocaleTimeString('ko-KR', {
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  };
+
+  history.unshift(savedItem);
 
   if (history.length > 10) {
     history.pop();
   }
+
+  const savedHistory = JSON.parse(localStorage.getItem('todayWhatHistory')) || [];
+  savedHistory.unshift(savedItem);
+  localStorage.setItem('todayWhatHistory', JSON.stringify(savedHistory));
 
   renderHistory();
 }
