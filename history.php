@@ -196,6 +196,28 @@ function clearHistory() {
   }
 }
 
+function setTodayDate() {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+
+  const todayString = `${yyyy}-${mm}-${dd}`;
+
+  document.getElementById('dateFilter').value = todayString;
+}
+
+function openCalendarOnClick() {
+  const dateInput = document.getElementById('dateFilter');
+
+  dateInput.addEventListener('click', function() {
+    if (this.showPicker) {
+      this.showPicker();
+    }
+  });
+}
+setTodayDate();
+openCalendarOnClick();
 renderHistory();
 </script>
 
