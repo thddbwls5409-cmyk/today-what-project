@@ -107,6 +107,49 @@ input[type="date"] {
   border: 1px solid #ddd;
   font-size: 15px;
 }
+
+.memo-input {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  min-height: 70px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  resize: vertical;
+  font-size: 14px;
+}
+.memo-view {
+  margin-top: 12px;
+  padding: 14px;
+  background: #fff7e6;
+  border: 1px solid #f1dfbd;
+  border-radius: 12px;
+  line-height: 1.6;
+  color: #444;
+}
+
+.memo-btn {
+  margin-top: 8px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #ff8a00;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.memo-edit-btn {
+  margin-top: 8px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #222;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
 </style>
 </head>
 
@@ -171,24 +214,84 @@ function renderHistory() {
     historyArea.appendChild(title);
 
     grouped[date].forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'history-item';
+    const div = document.createElement('div');
+    div.className = 'history-item';
 
-      div.innerHTML = `
-        <div class="history-main">${item.emoji} ${item.name}</div>
-        <div class="history-sub">
-          구분: ${item.mode}<br>
-          카테고리: ${item.category}<br>
-          선택 상태: ${item.mood}<br>
-          시간: ${item.time}
-        </div>
-      `;
+    const itemKey = `${item.date}_${item.time}_${item.name}`;
+    const savedMemo = localStorage.getItem('memo_' + itemKey) || '';
 
-      historyArea.appendChild(div);
+    div.innerHTML = `
+  <div class="history-main">${item.emoji} ${item.name}</div>
+  <div class="history-sub">
+    구분: ${item.mode}<br>
+    카테고리: ${item.category}<br>
+    선택 상태: ${item.mood}<br>
+    시간: ${item.time}
+  </div>
+
+  <div id="memoArea_${itemKey}">
+    ${
+      savedMemo
+        ? `
+          <div class="memo-view">${savedMemo}</div>
+          <button class="memo-edit-btn" onclick="editMemo('${itemKey}')">
+            메모 수정
+          </button>
+        `
+        : `
+          <textarea
+            class="memo-input"
+            id="memo_${itemKey}"
+            placeholder="이 추천에 대한 메모를 남겨보세요."
+          ></textarea>
+
+          <button class="memo-btn" onclick="saveMemo('${itemKey}')">
+            메모 저장
+          </button>
+        `
+    }
+  </div>
+`;
+
+    historyArea.appendChild(div);
     });
   });
 }
+function saveMemo(key) {
+  const memoInput = document.getElementById('memo_' + key);
+  const memoValue = memoInput.value;
 
+  if (!memoValue.trim()) {
+    return;
+  }
+
+  localStorage.setItem('memo_' + key, memoValue);
+
+  const memoArea = document.getElementById('memoArea_' + key);
+
+  memoArea.innerHTML = `
+    <div class="memo-view">${memoValue}</div>
+    <button class="memo-edit-btn" onclick="editMemo('${key}')">
+      메모 수정
+    </button>
+  `;
+}
+
+function editMemo(key) {
+  const savedMemo = localStorage.getItem('memo_' + key) || '';
+  const memoArea = document.getElementById('memoArea_' + key);
+
+  memoArea.innerHTML = `
+    <textarea
+      class="memo-input"
+      id="memo_${key}"
+    >${savedMemo}</textarea>
+
+    <button class="memo-btn" onclick="saveMemo('${key}')">
+      메모 저장
+    </button>
+  `;
+}
 function clearHistory() {
   if (confirm('전체 기록을 삭제할까요?')) {
     localStorage.removeItem('todayWhatHistory');
